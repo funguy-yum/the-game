@@ -61,13 +61,40 @@ const claimStatus = document.getElementById("claimStatus");
 let territory = new Map();
 let territoryTimer, territoryRequest = 0, claiming = false;
 let totalOwned = 0;
+let playerTotals = null;
+const squareInfo = document.getElementById("squareInfo");
+const profileSquare = document.getElementById("profileSquare");
+const squareHint = squareInfo.textContent;
+let selectedSquare = null;
+let territoryBounds = null;
+let territoryUnavailable = false;
+
+profile.addEventListener("close", () => { profileSquare.textContent = ""; });
+
+function showSquareInfo() {
+  if (!selectedSquare) return;
+  const { col, row } = selectedSquare;
+  const bounds = territoryBounds;
+  let status = territoryUnavailable ? "Owner unavailable" : "Checking owner…";
+  if (bounds && col >= bounds.l && col <= bounds.r && row >= bounds.t && row <= bounds.b) {
+    const name = territory.get(row * size + col);
+    status = name ? "Owned by " + name : "Unclaimed";
+  }
+  squareInfo.textContent = "X " + (col + 1) + ", Y " + (row + 1) + " · " + status;
+  if (profileSquare.textContent) profileSquare.textContent = squareInfo.textContent;
+}
 
 function resetTerritory() {
   resetAlliance();
   clearTimeout(territoryTimer);
   territoryRequest++;
   territory.clear();
+  territoryBounds = selectedSquare = null;
+  territoryUnavailable = false;
+  squareInfo.textContent = squareHint;
+  profileSquare.textContent = "";
   totalOwned = 0;
+  playerTotals = null;
   claiming = false;
   ranking.replaceChildren();
   claimStatus.textContent = owner.textContent = "";
@@ -75,13 +102,22 @@ function resetTerritory() {
 
 function drawTerritory() {
   ctx.save();
+  const marker = Math.round(tile * 9 / 32);
   for (const [id, name] of territory) {
     const col = id % size - left;
     const row = Math.floor(id / size) - topRow;
     ctx.fillStyle = name === (alliance ? "[" + alliance + "]" : player.textContent) ? "blue" : "gray";
-    ctx.fillRect(col * tile + 1, row * tile + 1, 9, 9);
+    ctx.fillRect(col * tile + 1, row * tile + 1, marker, marker);
   }
   ctx.restore();
+  if (selectedSquare && !profile.open) {
+    const col = selectedSquare.col - left;
+    const row = selectedSquare.row - topRow;
+    if (col < 0 || row < 0 || col * tile >= map.width - 1 || row * tile >= map.height - 1) {
+      selectedSquare = null;
+      squareInfo.textContent = squareHint;
+    }
+  }
   const name = territory.get(y * size + x);
   owner.textContent = (name ? "Owned by " + name : "Unclaimed") + (alliance ? " · Alliance squares: " : " · Your squares: ") + totalOwned;
   claim.disabled = claiming || Boolean(name);
@@ -103,13 +139,21 @@ async function refreshTerritory() {
   clearTimeout(territoryTimer);
   const request = ++territoryRequest;
   try {
-    const view = await territoryRpc("territory_view", {
+    const bounds = {
       l: left, t: topRow, r: left + (map.width - 1) / tile - 1,
       b: topRow + (map.height - 1) / tile - 1
-    });
+    };
+    const view = await territoryRpc("territory_view", bounds);
     if (request !== territoryRequest) return;
     territory = new Map(view.tiles.map(([col, row, name]) => [row * size + col, name]));
+    territoryBounds = bounds;
+    territoryUnavailable = false;
+    showSquareInfo();
     totalOwned = view.mine;
+    const totals = new Map(Object.entries(view.individual));
+    const shareChanged = profile.open && inspected.some(name => !playerTotals || playerTotals.get(name) !== totals.get(name));
+    playerTotals = totals;
+    if (shareChanged) renderProfile();
     updateAlliance(view);
     const scores = view.leaders.map(({name, total}) => name + " — " + total);
     if (!scores.length) scores.push("No claims yet");
@@ -121,7 +165,11 @@ async function refreshTerritory() {
     if (claimStatus.textContent === "Territory unavailable. Retrying…") claimStatus.textContent = "";
     draw();
   } catch {
-    if (request === territoryRequest) claimStatus.textContent = "Territory unavailable. Retrying…";
+    if (request !== territoryRequest) return;
+    territoryBounds = null;
+    territoryUnavailable = true;
+    showSquareInfo();
+    claimStatus.textContent = "Territory unavailable. Retrying…";
   }
   if (request === territoryRequest) territoryTimer = setTimeout(refreshTerritory, 2000);
 }
