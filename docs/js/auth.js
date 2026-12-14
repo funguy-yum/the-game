@@ -45,12 +45,11 @@ entry.addEventListener("submit", async event => {
     if (!response.ok || !data.access_token) {
       if (response.status === 429) message.textContent = "Too many attempts. Try again later.";
       else if (!signup) message.textContent = "Login failed. Check your username and password.";
-      else if (data.error_code === "user_already_exists") message.textContent = "Username taken. Try another or log in.";
-      else message.textContent = data.msg || "Account creation failed.";
+      else message.textContent = "Could not create account. Check your password or try a different username.";
       return;
     }
     setSignupMode(false);
-    const result = await fetch(rest + "player_positions?select=x,y,revision,life,seen_life,last_death&user_id=eq." + data.user.id, {
+    const result = await fetch(rest + "player_positions?select=x,y,revision,life,seen_life,last_death&user_id=eq." + encodeURIComponent(data.user.id), {
       headers: { apikey, Authorization: "Bearer " + data.access_token }, cache: "no-store"
     });
     if (!result.ok) {
@@ -86,6 +85,14 @@ entry.addEventListener("submit", async event => {
 });
 
 function leaveGame(reason) {
+  achievementsDialog.close();
+  achievementList.replaceChildren();
+  pendingSteps.length = 0;
+  document.getElementById("deathReport").textContent = "";
+  document.getElementById("lossSummary").textContent = "";
+  document.getElementById("lossList").replaceChildren();
+  position.textContent = "";
+  ctx.clearRect(0, 0, map.width, map.height);
   pendingDeath = null;
   pendingLosses = [];
   loginReport.close();

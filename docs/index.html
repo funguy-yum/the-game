@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://wxsrcbrhukrceherwrdv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'none'; worker-src 'none'; connect-src https://wxsrcbrhukrceherwrdv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="css/style.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Game</title>
-  <script defer src="js/config.js"></script>
+  <script defer src="js/config.js?v=2"></script>
   <script defer src="js/state.js"></script>
   <script defer src="js/players.js"></script>
   <script defer src="js/map.js"></script>
@@ -18,12 +18,13 @@
   <script defer src="js/extras.js"></script>
   <script defer src="js/activity.js"></script>
   <script defer src="js/alliance.js"></script>
+  <script defer src="js/achievements.js"></script>
 </head>
-<body>
+<body hidden>
   <form id="entry" method="post">
-    <label>Username (I encourage you to use your real name) <input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" maxlength="24" title="3 to 24 letters, numbers or underscores"></label>
-    <label>Password <input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
-    <label id="gradeField" hidden>Grade level (visible to other players)
+    <label>Public username (use a nickname) <input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" maxlength="24" title="3 to 24 letters, numbers or underscores"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required minlength="7"></label>
+    <label id="gradeField" hidden>Optional grade level (visible to other players)
       <select id="grade">
         <option value="">Prefer not to say</option>
         <option value="freshman">Freshman</option>
@@ -34,7 +35,7 @@
     </label>
     <button id="submitEntry" value="login">Log in</button>
     <button id="switchEntry" type="button">Create account</button>
-    <p>Use 3–24 letters, numbers or underscores and a password of at least 8 characters. THERE IS NO PASSWORD RECOVERY. SAVE IT SOMEWHERE.</p>
+    <p>Use 3–24 letters, numbers or underscores. Choose a unique password of at least 7 characters for new accounts. THERE IS NO PASSWORD RECOVERY. SAVE IT SOMEWHERE.</p>
     <p id="message" role="status"></p>
     <p>After 7 days without logging in or playing, your account and progress are permanently deleted and your territory is released.</p>
   </form>
@@ -43,25 +44,32 @@
     <span id="health"></span>
     <button id="logout">Log out</button>
     <button id="daily">Daily puzzle</button>
+    <button id="showAchievements">Achievements</button>
     <button id="teamOpen">Alliance</button>
     <span id="saveStatus" role="status"></span>
     <span id="activityStatus" role="status"></span>
-    <p>Move with WASD or the arrow keys. Click or tap a player to view their profile.</p>
+    <p>Move with WASD, the arrow keys, or by clicking or tapping an empty neighboring tile, including diagonally. Click or tap a player to view their profile.</p>
     <span id="sync" role="status"></span>
     <p id="position"></p>
-    <form id="testTeleport" hidden autocomplete="off">
-      <label>X <input name="col" type="number" min="1" max="1000" required></label>
-      <label>Y <input name="row" type="number" min="1" max="1000" required></label>
-      <button>Teleport (test)</button>
-    </form>
     <button id="claim">Claim square</button>
     <button id="takeTile" hidden>Take territory</button>
     <span id="owner"></span>
     <span id="claimStatus" role="status"></span>
     <div>Blue marks your territory. Gray marks others’ territory. <a href="#leaders">Top 10</a></div>
+    <div>
+      <button id="zoomOut" type="button">− Zoom out</button>
+      <output id="zoomLevel">100%</output>
+      <button id="zoomIn" type="button">+ Zoom in</button>
+    </div>
+    <div id="squareInfo" role="status">Tap a square to see its coordinates and owner.</div>
     <canvas id="map" aria-label="Grid map. The black square is your player."></canvas>
     <p id="leaders">Top 10 by squares claimed · [Alliance] or player</p>
     <ol id="ranking"></ol>
+    <dialog id="achievements" aria-labelledby="achievementTitle">
+      <h2 id="achievementTitle">Achievements</h2>
+      <div id="achievementList" role="status"></div>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
     <dialog id="loginReport" aria-label="Login report">
       <p id="deathReport"></p>
       <p id="lossSummary"></p>
@@ -110,6 +118,7 @@
       <form method="dialog"><button>Close</button></form>
     </dialog>
     <dialog id="profile" aria-label="Player information">
+      <div id="profileSquare"></div>
       <div id="details"></div>
       <p id="attackStatus" role="status"></p>
       <form method="dialog"><button>Close</button></form>

@@ -61,9 +61,17 @@ async function attack(name) {
   }
 }
 
-// Add future profile fields here.
+const mapPercent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 4 });
+
+function mapShare(person) {
+  if (!playerTotals) return "Loading…";
+  const squares = playerTotals.get(person.name) ?? 0;
+  return mapPercent.format(squares / (size * size));
+}
+
 const profileFields = [
   ["Username", person => person.name],
+  ["Map captured", mapShare],
   ["Grade", person => gradeNames.get(person.grade) ?? "Not provided"],
   ["Health", person => person.health == null ? "Loading…" : person.health + "/3"]
 ];
@@ -134,6 +142,7 @@ async function refreshPlayers() {
       clearTimeout(timer);
       timer = null;
       life = spawn.life;
+      pendingSteps.length = 0;
       saved = revision = spawn.revision;
       x = spawn.x;
       y = spawn.y;

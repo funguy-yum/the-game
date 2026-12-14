@@ -77,6 +77,10 @@ async function teamAction(op, label = "", code = "") {
     });
     const result = await response.json();
     if (token !== accessToken) return;
+    if (response.status === 429) {
+      teamStatus.textContent = "Too many attempts. Wait 10 seconds and try again.";
+      return;
+    }
     if (!response.ok) {
       teamStatus.textContent = result.code === "P0001" ? result.message : "Could not update alliance.";
       return;
