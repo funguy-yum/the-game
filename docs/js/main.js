@@ -22,6 +22,7 @@ map.addEventListener("click", event => {
   if (event.offsetX < 0 || event.offsetY < 0 || event.offsetX >= map.width - 1 || event.offsetY >= map.height - 1) return;
   const col = left + Math.floor(event.offsetX / tile);
   const row = topRow + Math.floor(event.offsetY / tile);
+  if (col < 0 || row < 0 || col >= size || row >= size) return;
   selectedSquare = { col, row };
   showSquareInfo();
   inspected = others.filter(person => person.x === col && person.y === row).map(person => person.name);

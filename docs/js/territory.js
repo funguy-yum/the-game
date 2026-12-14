@@ -140,8 +140,9 @@ async function refreshTerritory() {
   const request = ++territoryRequest;
   try {
     const bounds = {
-      l: left, t: topRow, r: left + (map.width - 1) / tile - 1,
-      b: topRow + (map.height - 1) / tile - 1
+      l: Math.max(0, left), t: Math.max(0, topRow),
+      r: Math.min(size - 1, left + cells - 1),
+      b: Math.min(size - 1, topRow + cells - 1)
     };
     const view = await territoryRpc("territory_view", bounds);
     if (request !== territoryRequest) return;
