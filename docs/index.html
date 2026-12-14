@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://wxsrcbrhukrceherwrdv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Game</title>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/players.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/positions.js"></script>
+  <script defer src="js/territory.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/main.js"></script>
+  <script defer src="js/extras.js"></script>
+  <script defer src="js/activity.js"></script>
+  <script defer src="js/alliance.js"></script>
+</head>
+<body>
+  <form id="entry" method="post">
+    <label>Username (I encourage you to use your real name) <input id="username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" maxlength="24" title="3 to 24 letters, numbers or underscores"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
+    <label id="gradeField" hidden>Grade level (visible to other players)
+      <select id="grade">
+        <option value="">Prefer not to say</option>
+        <option value="freshman">Freshman</option>
+        <option value="sophomore">Sophomore</option>
+        <option value="junior">Junior</option>
+        <option value="senior">Senior</option>
+      </select>
+    </label>
+    <button id="submitEntry" value="login">Log in</button>
+    <button id="switchEntry" type="button">Create account</button>
+    <p>Use 3–24 letters, numbers or underscores and a password of at least 8 characters. THERE IS NO PASSWORD RECOVERY. SAVE IT SOMEWHERE.</p>
+    <p id="message" role="status"></p>
+    <p>After 7 days without logging in or playing, your account and progress are permanently deleted and your territory is released.</p>
+  </form>
+  <main id="game" hidden>
+    <button type="button" id="player" title="View your profile"></button>
+    <span id="health"></span>
+    <button id="logout">Log out</button>
+    <button id="daily">Daily puzzle</button>
+    <button id="teamOpen">Alliance</button>
+    <span id="saveStatus" role="status"></span>
+    <span id="activityStatus" role="status"></span>
+    <p>Move with WASD or the arrow keys. Click or tap a player to view their profile.</p>
+    <span id="sync" role="status"></span>
+    <p id="position"></p>
+    <form id="testTeleport" hidden autocomplete="off">
+      <label>X <input name="col" type="number" min="1" max="1000" required></label>
+      <label>Y <input name="row" type="number" min="1" max="1000" required></label>
+      <button>Teleport (test)</button>
+    </form>
+    <button id="claim">Claim square</button>
+    <button id="takeTile" hidden>Take territory</button>
+    <span id="owner"></span>
+    <span id="claimStatus" role="status"></span>
+    <div>Blue marks your territory. Gray marks others’ territory. <a href="#leaders">Top 10</a></div>
+    <canvas id="map" aria-label="Grid map. The black square is your player."></canvas>
+    <p id="leaders">Top 10 by squares claimed · [Alliance] or player</p>
+    <ol id="ranking"></ol>
+    <dialog id="loginReport" aria-label="Login report">
+      <p id="deathReport"></p>
+      <p id="lossSummary"></p>
+      <ul id="lossList"></ul>
+      <form method="dialog"><button>Continue</button></form>
+    </dialog>
+    <dialog id="teamDialog" aria-label="Alliance">
+      <p id="teamHeading">Alliance</p>
+      <p>Up to 4 players. Your squares count toward the alliance while you belong to it.</p>
+      <form id="teamEntry" autocomplete="off">
+        <p><label>Alliance name <input name="label" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_ ]{3,24}"></label></p>
+        <p><label>Alliance passcode <input name="code" type="password" autocomplete="new-password" required minlength="6" maxlength="72"></label></p>
+        <p>Use a separate passcode of at least 6 characters. Share it privately with teammates.</p>
+        <button value="join">Join</button>
+        <button value="create">Create alliance</button>
+      </form>
+      <div id="teamPanel" hidden>
+        <ul id="teammates"></ul>
+        <form id="teamInvite">
+          <label>Player username <input name="handle" required maxlength="24"></label>
+          <button>Invite</button>
+        </form>
+        <p>Invitations do not include the passcode. Leaving as the last member dissolves the alliance.</p>
+        <button id="teamLeave">Leave alliance</button>
+      </div>
+      <div id="invites"></div>
+      <p id="teamStatus" role="status"></p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <dialog id="extras" aria-labelledby="extraTitle">
+      <p id="extraTitle"></p>
+      <form id="favorites" hidden>
+        <p>Other players can see these favorites. Leave a field blank to remove it.</p>
+        <p><label>Favorite artist <input name="artist" maxlength="48"></label></p>
+        <p><label>Favorite dessert <input name="dessert" maxlength="48"></label></p>
+        <p><label>Favorite color <input name="color" maxlength="48"></label></p>
+        <button>Save favorites</button>
+      </form>
+      <form id="puzzle" hidden>
+        <p id="clues"></p>
+        <label>X <input name="col" type="number" min="1" max="1000" required></label>
+        <label>Y <input name="row" type="number" min="1" max="1000" required></label>
+        <button>Check answer</button>
+      </form>
+      <p id="feedback" role="status"></p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <dialog id="profile" aria-label="Player information">
+      <div id="details"></div>
+      <p id="attackStatus" role="status"></p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </main>
+</body>
+</html>
