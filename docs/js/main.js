@@ -7,7 +7,7 @@ const directions = {
 
 window.addEventListener("keydown", event => {
   if (event.target instanceof HTMLInputElement) return;
-  if (game.hidden || document.querySelector("dialog[open]") || logoutButton.disabled || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (game.hidden || teleporting || document.querySelector("dialog[open]") || logoutButton.disabled || event.ctrlKey || event.metaKey || event.altKey) return;
   const key = event.key.toLowerCase();
   if (!Object.hasOwn(directions, key)) return;
   event.preventDefault();
@@ -32,22 +32,45 @@ map.addEventListener("click", event => {
 
 window.addEventListener("resize", resize);
 
-// Temporary local testing tool. Remove with the testTeleport form.
-if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
-  const teleport = document.getElementById("testTeleport");
-  teleport.hidden = false;
-  teleport.addEventListener("submit", event => {
-    event.preventDefault();
-    if (game.hidden || logoutButton.disabled || !accessToken) return;
-    const col = teleport.elements.col.valueAsNumber;
-    const row = teleport.elements.row.valueAsNumber;
-    if (![col, row].every(n => Number.isInteger(n) && n >= 1 && n <= size)) return;
-    x = col - 1;
-    y = row - 1;
+const teleport = document.getElementById("testTeleport");
+let teleporting = false;
+const localTest = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+teleport.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (game.hidden || teleport.hidden || teleporting || logoutButton.disabled || !accessToken) return;
+  const col = teleport.elements.col.valueAsNumber;
+  const row = teleport.elements.row.valueAsNumber;
+  if (![col, row].every(n => Number.isInteger(n) && n >= 1 && n <= size)) return;
+  const token = accessToken;
+  const expected_life = life;
+  teleporting = true;
+  logoutButton.disabled = true;
+  teleport.querySelector("button").disabled = true;
+  try {
+    if (!await savePosition() || token !== accessToken || life !== expected_life) return;
+    const response = await fetch(rest + "rpc/test_teleport", {
+      method: "POST", signal: AbortSignal.timeout(10000),
+      headers: { apikey, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ px: col - 1, py: row - 1, expected_life })
+    });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (token !== accessToken || life !== expected_life) return;
+    x = result.x;
+    y = result.y;
+    saved = revision = result.revision;
     teleport.reset();
     document.activeElement?.blur();
-    moved();
-    savePosition();
+    saveStatus.textContent = "";
+    draw();
     refreshTerritory();
-  });
-}
+  } catch {
+    if (token === accessToken) saveStatus.textContent = "Teleport not confirmed. Log in again to check your position.";
+  } finally {
+    if (token === accessToken) {
+      teleporting = false;
+      logoutButton.disabled = false;
+      teleport.querySelector("button").disabled = false;
+    }
+  }
+});

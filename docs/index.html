@@ -59,7 +59,7 @@
     <span id="owner"></span>
     <span id="claimStatus" role="status"></span>
     <div>Blue marks your territory. Gray marks others’ territory. <a href="#leaders">Top 10</a></div>
-    <canvas id="map" aria-label="Grid map. The black square is your player."></canvas>
+    <canvas id="map" aria-label="Grid map. You are the square. Other players are circles."></canvas>
     <p id="leaders">Top 10 by squares claimed · [Alliance] or player</p>
     <ol id="ranking"></ol>
     <dialog id="loginReport" aria-label="Login report">
@@ -111,6 +111,10 @@
     </dialog>
     <dialog id="profile" aria-label="Player information">
       <div id="details"></div>
+      <fieldset id="squarePalette" hidden>
+        <legend>Square color</legend>
+        <div id="colorStatus" role="status"></div>
+      </fieldset>
       <p id="attackStatus" role="status"></p>
       <form method="dialog"><button>Close</button></form>
     </dialog>

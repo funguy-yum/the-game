@@ -69,6 +69,7 @@ entry.addEventListener("submit", async event => {
     expiry = setTimeout(() => leaveGame("Session expired. Log in again."), data.expires_in * 1000);
     message.textContent = "";
     player.textContent = name;
+    loadSquareColor(name, data.user.user_metadata?.square_color);
     entry.reset();
     entry.hidden = true;
     game.hidden = false;
@@ -86,6 +87,9 @@ entry.addEventListener("submit", async event => {
 });
 
 function leaveGame(reason) {
+  teleport.hidden = true;
+  teleporting = false;
+  teleport.querySelector("button").disabled = false;
   pendingDeath = null;
   pendingLosses = [];
   loginReport.close();

@@ -73,6 +73,7 @@ function renderProfile() {
   const self = { name: player.textContent, health: ownHealth, grade: ownGrade, facts: ownFacts };
   if (inspected.includes(self.name)) selected.unshift(self);
   if (!selected.length) return profile.close();
+  squarePalette.hidden = !selected.includes(self);
   details.replaceChildren(...selected.map(person => {
     const section = document.createElement("section");
     for (const [label, value] of profileFields) {
@@ -126,6 +127,7 @@ async function refreshPlayers() {
     const players = snapshot.players;
     if (token !== accessToken) return;
     const spawn = snapshot.position;
+    teleport.hidden = !localTest || snapshot.can_teleport !== true;
     if (attackRange !== snapshot.attack_range) {
       attackRange = snapshot.attack_range;
       if (profile.open) renderProfile();
